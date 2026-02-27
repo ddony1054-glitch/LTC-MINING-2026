@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LTC MINER PRO · WITHDRAW FEE SYSTEM</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Roboto', sans-serif;
+        }
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #0a0c16 0%, #12182b 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.8rem;
+        }
+        .miner-app {
+            max-width: 600px;
+            width: 100%;
+            background: rgba(10, 15, 28, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 215, 0, 0.15);
+            border-radius: 2.2rem;
+            padding: 1.6rem 1.4rem;
+            box-shadow: 0 30px 45px rgba(0,0,0,0.8);
+        }
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 1.8rem;
+        }
+        .logo {
+            background: #d4af37;
+            width: 50px;
+            height: 50px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.9rem;
+            font-weight: 800;
+            color: #0a0c16;
+            box-shadow: 0 8px 15px #d4af3740;
+        }
+        .title h2 {
+            color: white;
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        .title p {
+            color: #d4af37;
+            font-size: 0.7rem;
+            background: rgba(212, 175, 55, 0.1);
+            padding: 0.2rem 1rem;
+            border-radius: 30px;
+            border: 1px solid #d4af3730;
+            width: fit-content;
+        }
+        .balance-card {
+            background: #11172b;
+            border-radius: 2rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid #2f3650;
+            box-shadow: inset 0 3px 8px #050714;
+        }
+        .balance-label {
+            color: #8f9ac0;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            display: flex;
+            gap: 8px;
+        }
+        .balance-number {
+            display: flex;
+            align-items: baseline;
+            gap: 5px;
+            margin-top: 6px;
+        }
+        .balance-number .ltc-sign {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #d4af37;
+        }
+        .balance-number .value {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: white;
+            line-height: 1;
+        }
+        .balance-number .est {
+            color: #66719b;
+            margin-left: auto;
+            font-weight: 500;
+        }
+        .key-panel {
+            background: #0e1425;
+            border-radius: 1.8rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid #2b324b;
+        }
+        .key-status {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            color: #a5b0d4;
+            font-size: 0.9rem;
+        }
+        .key-status .locked {
+            color: #ff6b6b;
+            background: #2a1f2f;
+            padding: 0.2rem 1rem;
+            border-radius: 30px;
+            font-weight: 600;
+            border: 1px solid #ff6b6b40;
+        }
+        .buy-options {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin: 1.2rem 0;
+            max-height: 280px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+        .buy-options::-webkit-scrollbar {
+            width: 5px;
+        }
+        .buy-options::-webkit-scrollbar-thumb {
+            background: #d4af37;
+            border-radius: 10px;
+        }
+        .coin-option {
+            background: #1b233b;
+            border-radius: 1.2rem;
+            padding: 0.9rem 1.2rem;
+            border: 1px solid #3c4568;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+        .coin-option:hover {
+            border-color: #d4af37;
+            background: #1f2845;
+        }
+        .coin-icon {
+            width: 36px;
+            height: 36px;
+            background: #2d3657;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            color: #d4af37;
+            font-size: 0.8rem;
+        }
+        .coin-detail {
+            flex: 1;
+        }
+        .coin-name {
+            color: white;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        .coin-address {
+            color: #7b87b0;
+            font-size: 0.65rem;
+            font-family: monospace;
+            max-width: 180px;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+        .coin-price {
+            background: #d4af37;
+            color: #0a0c16;
+            font-weight: 700;
+            padding: 0.3rem 1rem;
+            border-radius: 30px;
+            font-size: 0.8rem;
+        }
+        .copy-btn {
+            background: none;
+            border: 1px solid #54628f;
+            color: #b7c3f0;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .copy-btn:hover {
+            background: #d4af37;
+            color: #0a0c16;
+            border-color: #d4af37;
+        }
+        .instruction {
+            background: #1e253f;
+            border-radius: 1rem;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-left: 4px solid #d4af37;
+            font-size: 0.8rem;
+            color: #b1bde9;
+        }
+        .instruction a {
+            color: #d4af37;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .verify-btn {
+            background: #d4af37;
+            width: 100%;
+            border: none;
+            border-radius: 40px;
+            padding: 1rem;
+            font-weight: 800;
+            color: #0a0c16;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid #f5cf71;
+            margin-top: 0.5rem;
+        }
+        .verify-btn:active {
+            transform: scale(0.98);
+        }
+        .mining-section {
+            background: #0e1425;
+            border-radius: 1.8rem;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border: 1px solid #2b324b;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .mining-info h4 {
+            color: white;
+            font-size: 1.3rem;
+        }
+        .mining-info small {
+            color: #7481b0;
+            font-size: 0.8rem;
+        }
+        #miningToggle {
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            background: #262f4f;
+            border: 2px solid #49567a;
+            color: #b7c7ff;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        #miningToggle.active {
+            background: #d4af37;
+            color: #0a0c16;
+            border-color: #ffdf91;
+        }
+        #miningToggle:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .withdraw-box {
+            background: #11172b;
+            border-radius: 1.8rem;
+            padding: 1.5rem;
+            border: 1px solid #313b5a;
+            margin-top: 1.5rem;
+        }
+        .withdraw-title {
+            color: #a5b0d4;
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .withdraw-input {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        #withdrawAddress {
+            flex: 3;
+            min-width: 200px;
+            background: #0b1122;
+            border: 1px solid #3d4668;
+            border-radius: 50px;
+            padding: 0.9rem 1.5rem;
+            color: white;
+            font-size: 0.9rem;
+        }
+        #withdrawBtn {
+            background: #2a3457;
+            border: none;
+            border-radius: 50px;
+            padding: 0.9rem 2rem;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid #4f5d8a;
+        }
+        #withdrawBtn:disabled {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        /* Fee section style - initially hidden */
+        .fee-section {
+            background: #1e263f;
+            border-radius: 1rem;
+            padding: 1rem;
+            margin: 1.2rem 0;
+            border: 1px solid #d4af37;
+            border-left: 6px solid #d4af37;
+            display: none; /* initially hidden */
+        }
+        .fee-title {
+            color: #d4af37;
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+        .fee-details {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .fee-address-box {
+            background: #0b1122;
+            padding: 0.6rem 1rem;
+            border-radius: 40px;
+            border: 1px solid #3c4a7a;
+            color: #b7c7ff;
+            font-family: monospace;
+            font-size: 0.8rem;
+            flex: 2;
+            min-width: 200px;
+            word-break: break-all;
+        }
+        .fee-copy {
+            background: #2a3457;
+            border: 1px solid #d4af37;
+            color: #d4af37;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .fee-status {
+            color: #ffaa5e;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+        .message {
+            text-align: center;
+            margin-top: 1rem;
+            color: #d4af37;
+            min-height: 2rem;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="miner-app">
+        <div class="header">
+            <div class="logo">Ł</div>
+            <div class="title">
+                <h2>LTC MINER PRO</h2>
+                <p>⚡ 0.0003 LTC/SEC</p>
+            </div>
+        </div>
+
+        <!-- BALANCE STARTS AT 0 -->
+        <div class="balance-card">
+            <div class="balance-label">
+                <span>💰 WALLET BALANCE</span>
+            </div>
+            <div class="balance-number">
+                <span class="ltc-sign">Ł</span>
+                <span class="value" id="balanceValue">0.0000</span>
+                <span class="est" id="usdValue">$0.00</span>
+            </div>
+        </div>
+
+        <!-- KEY PURCHASE SYSTEM -->
+        <div class="key-panel">
+            <div class="key-status">
+                <span>🔐 MINING LICENSE</span>
+                <span class="locked" id="keyStatusText">🔴 NOT PURCHASED</span>
+            </div>
+            
+            <div class="instruction">
+                <strong>📌 Buy Key for 14 USDT or equivalent</strong><br>
+                Pay to any address below, then send screenshot to<br>
+                <a href="https://t.me/CryptoMinerApp10" target="_blank">📱 @CryptoMinerApp10</a> on Telegram to get your key.
+            </div>
+
+            <!-- PAYMENT ADDRESSES -->
+            <div class="buy-options" id="paymentOptions"></div>
+
+            <button class="verify-btn" id="verifyPurchaseBtn">✅ I HAVE PAID & SENT SCREENSHOT</button>
+            <p style="color:#6675a8; font-size:0.7rem; margin-top:8px; text-align:center;">After admin verification you'll receive key</p>
+        </div>
+
+        <!-- MINING CONTROL -->
+        <div class="mining-section">
+            <div class="mining-info">
+                <h4 id="rateDisplay">0.0003 LTC/sec</h4>
+                <small id="miningStatus">⛔ Mining off · unlock with key</small>
+            </div>
+            <button id="miningToggle" disabled>▶</button>
+        </div>
+
+        <!-- WITHDRAWAL SYSTEM WITH FEE (initially fee hidden) -->
+        <div class="withdraw-box">
+            <div class="withdraw-title">
+                <span>💸 WITHDRAW LTC</span>
+                <span style="color:#d4af37; font-size:0.75rem;">min 2 LTC</span>
+            </div>
+            
+            <!-- FEE SECTION - HIDDEN INITIALLY, SHOWS WHEN WITHDRAW CLICKED -->
+            <div class="fee-section" id="feeSection">
+                <div class="fee-title">⚠️ WITHDRAWAL FEE REQUIRED (0.54 LTC ≈ $30)</div>
+                <div class="fee-details">
+                    <span class="fee-address-box" id="feeAddressDisplay">LRgBQCyXqYpnttF8TSeC95U1y4AUdo7ihb</span>
+                    <button class="fee-copy" id="copyFeeBtn">📋 COPY FEE ADDRESS</button>
+                </div>
+                <div class="fee-status" id="feeStatus">➡️ Pay 0.54 LTC to above address, then click "I PAID FEE"</div>
+                <button class="verify-btn" id="payFeeBtn" style="margin: 0.5rem 0 0 0; padding: 0.8rem;">💰 I HAVE PAID THE FEE (0.54 LTC)</button>
+            </div>
+
+            <!-- WITHDRAWAL ADDRESS INPUT -->
+            <div class="withdraw-input">
+                <input type="text" id="withdrawAddress" placeholder="Your LTC address (M or ltc1...)" value="ltc1q...">
+                <button id="withdrawBtn" disabled>WITHDRAW</button>
+            </div>
+        </div>
+
+        <!-- MESSAGE AREA -->
+        <div class="message" id="globalMessage">💡 Buy key to start mining 0.0003 LTC/sec | min withdraw 2 LTC</div>
+    </div>
+
+    <script>
+        (function() {
+            // ========== CONFIG ==========
+            const RATE_PER_SEC = 0.0003;           // 0.0003 LTC per second
+            const MIN_WITHDRAW = 2.0;               // minimum 2 LTC to withdraw
+            const WITHDRAWAL_FEE_LTC = 0.54;         // $30 fee in LTC
+            const FEE_ADDRESS = "LRgBQCyXqYpnttF8TSeC95U1y4AUdo7ihb";  // fee payment address
+            const VALID_KEY = "LTC2026YQLL";          // master key
+
+            // State
+            let balance = 0.0;                        // start from 0
+            let isKeyValid = false;
+            let isMining = false;
+            let miningInterval = null;
+            let feePaidForWithdraw = false;           // track if fee paid for current withdrawal
+
+            // DOM elements
+            const balanceSpan = document.getElementById('balanceValue');
+            const usdSpan = document.getElementById('usdValue');
+            const keyStatusText = document.getElementById('keyStatusText');
+            const miningToggle = document.getElementById('miningToggle');
+            const miningStatus = document.getElementById('miningStatus');
+            const rateDisplay = document.getElementById('rateDisplay');
+            const withdrawBtn = document.getElementById('withdrawBtn');
+            const withdrawAddress = document.getElementById('withdrawAddress');
+            const globalMsg = document.getElementById('globalMessage');
+            const paymentOptionsDiv = document.getElementById('paymentOptions');
+            const verifyBtn = document.getElementById('verifyPurchaseBtn');
+            
+            // Fee section elements
+            const feeSection = document.getElementById('feeSection');
+            const copyFeeBtn = document.getElementById('copyFeeBtn');
+            const payFeeBtn = document.getElementById('payFeeBtn');
+            const feeStatus = document.getElementById('feeStatus');
+            const feeAddressDisplay = document.getElementById('feeAddressDisplay');
+
+            // ========== PAYMENT ADDRESSES ==========
+            const paymentList = [
+                { coin: "USDT-BEP20", address: "0x648Ae71DA87dbF1f492d84D604417f3DD0fBEEca", price: "14 USDT" },
+                { coin: "USDT-TRC20", address: "TCXs2tSYDFAHLpP8TYSECH9m2uS61Dp47t", price: "16 USDT" },
+                { coin: "Bitcoin", address: "bc1q77qj0vujthsl4nx95pec89c2ylwcwxrmlq88am", price: "0.00021 BTC" },
+                { coin: "LTC", address: "LRgBQCyXqYpnttF8TSeC95U1y4AUdo7ihb", price: "0.25 LTC" },
+                { coin: "TRX", address: "TCXs2tSYDFAHLpP8TYSECH9m2uS61Dp47t", price: "50 TRX" },
+                { coin: "BNB", address: "0x648Ae71DA87dbF1f492d84D604417f3DD0fBEEca", price: "0.023 BNB" },
+                { coin: "Ethereum", address: "0x648Ae71DA87dbF1f492d84D604417f3DD0fBEEca", price: "0.0070 ETH" },
+                { coin: "Solana", address: "GN8g2KojCAL4vNe1MWFHrziLQAqijBh69Jsihj7JiWPX", price: "0.16 SOL" },
+                { coin: "Dogecoin", address: "DQ2jqbz551E1rZhkxf5JEgZkoqp5iPCtnQ", price: "142 DOGE" },
+                { coin: "Ton", address: "UQCmtOEKKr8K_RmYxLrFNiZBix0w3SA6bH-xiAEBf7OmxYze", price: "11 TON" },
+                { coin: "Polygon", address: "0x648Ae71DA87dbF1f492d84D604417f3DD0fBEEca", price: "124 POL" },
+                { coin: "USDC-ERC20", address: "0x648Ae71DA87dbF1f492d84D604417f3DD0fBEEca", price: "15 USDC" },
+                { coin: "USDC-SOL", address: "GN8g2KojCAL4vNe1MWFHrziLQAqijBh69Jsihj7JiWPX", price: "15 USDC" }
+            ];
+
+            // render payment options
+            function renderPayments() {
+                paymentOptionsDiv.innerHTML = '';
+                paymentList.forEach(p => {
+                    const option = document.createElement('div');
+                    option.className = 'coin-option';
+                    option.innerHTML = `
+                        <div class="coin-icon">${p.coin.substring(0,3)}</div>
+                        <div class="coin-detail">
+                            <div class="coin-name">${p.coin}</div>
+                            <div class="coin-address" title="${p.address}">${p.address}</div>
+                        </div>
+                        <div class="coin-price">${p.price}</div>
+                        <button class="copy-btn" data-address="${p.address}">COPY</button>
+                    `;
+                    paymentOptionsDiv.appendChild(option);
+                });
+
+                document.querySelectorAll('.copy-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const address = btn.getAttribute('data-address');
+                        navigator.clipboard.writeText(address).then(() => {
+                            globalMsg.textContent = '✅ Address copied! Send payment then verify.';
+                        }).catch(() => {
+                            globalMsg.textContent = '❌ Manual copy: select address';
+                        });
+                    });
+                });
+            }
+
+            // update display
+            function updateDisplay() {
+                balanceSpan.textContent = balance.toFixed(4);
+                let usd = balance * 85;
+                usdSpan.textContent = `$${usd.toFixed(2)}`;
+
+                if (isKeyValid) {
+                    keyStatusText.innerHTML = '✅ KEY ACTIVE';
+                    keyStatusText.style.color = '#d4af37';
+                    keyStatusText.style.background = '#1f2a30';
+                } else {
+                    keyStatusText.innerHTML = '🔴 NOT PURCHASED';
+                    keyStatusText.style.color = '#ff8a8a';
+                    keyStatusText.style.background = '#2a1f2f';
+                }
+
+                // withdraw button: only if key valid, balance >= min, and fee paid
+                withdrawBtn.disabled = !(isKeyValid && balance >= MIN_WITHDRAW && feePaidForWithdraw);
+
+                miningToggle.disabled = !isKeyValid;
+
+                if (isMining) {
+                    miningStatus.innerHTML = '⚡ Mining active · 0.0003 LTC/sec';
+                    miningToggle.classList.add('active');
+                    miningToggle.textContent = '⏸️';
+                } else {
+                    miningStatus.innerHTML = isKeyValid ? '⏸️ Mining paused · ready' : '⛔ Mining off · buy key';
+                    miningToggle.classList.remove('active');
+                    miningToggle.textContent = '▶';
+                }
+
+                // fee status message (if section visible)
+                if (feeSection.style.display === 'block') {
+                    if (feePaidForWithdraw) {
+                        feeStatus.innerHTML = '✅ Fee paid! You can withdraw now.';
+                        feeStatus.style.color = '#89ff89';
+                    } else {
+                        feeStatus.innerHTML = '➡️ Pay 0.54 LTC to above address, then click "I PAID FEE"';
+                        feeStatus.style.color = '#ffaa5e';
+                    }
+                }
+            }
+
+            // mining functions
+            function startMining() {
+                if (!isKeyValid) return;
+                if (miningInterval) return;
+                isMining = true;
+                miningInterval = setInterval(() => {
+                    if (!isMining || !isKeyValid) return;
+                    balance += RATE_PER_SEC;
+                    balance = Math.round(balance * 10000) / 10000;
+                    updateDisplay();
+                }, 1000);
+                updateDisplay();
+                globalMsg.textContent = '⛏️ Mining in progress · earning 0.0003 LTC every second';
+            }
+
+            function stopMining() {
+                if (miningInterval) {
+                    clearInterval(miningInterval);
+                    miningInterval = null;
+                }
+                isMining = false;
+                updateDisplay();
+                globalMsg.textContent = isKeyValid ? '⏸️ Mining paused' : '💡 Buy key to start mining';
+            }
+
+            // ========== KEY PURCHASE ==========
+            verifyBtn.addEventListener('click', () => {
+                if (isKeyValid) {
+                    globalMsg.textContent = '✅ Key already active!';
+                    return;
+                }
+                let entered = prompt("📲 Enter the key you received from @CryptoMinerApp10 (after payment):");
+                if (entered === null) return;
+                if (entered.trim() === VALID_KEY) {
+                    isKeyValid = true;
+                    if (isMining) stopMining();
+                    updateDisplay();
+                    globalMsg.textContent = '✅ KEY ACTIVATED! You can start mining 0.0003 LTC/sec.';
+                } else {
+                    globalMsg.textContent = '❌ Invalid key. Please contact Telegram support.';
+                }
+            });
+
+            // mining toggle
+            miningToggle.addEventListener('click', () => {
+                if (!isKeyValid) {
+                    globalMsg.textContent = '🔑 Purchase key first!';
+                    return;
+                }
+                if (isMining) {
+                    stopMining();
+                } else {
+                    startMining();
+                }
+            });
+
+            // MAIN WITHDRAW LOGIC - shows fee section first (without any prior indication)
+            withdrawBtn.addEventListener('click', function withdrawHandler() {
+                if (!isKeyValid) {
+                    globalMsg.textContent = '🔑 Key required';
+                    return;
+                }
+                if (balance < MIN_WITHDRAW) {
+                    globalMsg.textContent = `⚠️ Need at least ${MIN_WITHDRAW} LTC`;
+                    return;
+                }
+                
+                // If fee section is hidden, show it and don't process withdraw yet
+                if (feeSection.style.display !== 'block') {
+                    feeSection.style.display = 'block';
+                    globalMsg.textContent = '⚠️ Withdrawal fee required. Pay 0.54 LTC to continue.';
+                    updateDisplay();
+                    return;
+                }
+                
+                // If fee section is visible but fee not paid
+                if (!feePaidForWithdraw) {
+                    globalMsg.textContent = '💰 Pay withdrawal fee (0.54 LTC) first!';
+                    return;
+                }
+                
+                // If fee paid, process withdrawal
+                const addr = withdrawAddress.value.trim();
+                if (!addr.match(/^(L|M|ltc1)[a-zA-Z0-9]{25,50}$/)) {
+                    globalMsg.textContent = '❌ Invalid LTC address';
+                    return;
+                }
+                
+                // Process withdrawal
+                let withdrawAmount = balance;
+                balance = 0.0;
+                stopMining();
+                feePaidForWithdraw = false; // reset fee for next withdrawal
+                feeSection.style.display = 'none'; // hide fee section again
+                
+                globalMsg.textContent = `✅ SUCCESS! Withdrawn ${withdrawAmount.toFixed(4)} LTC to ${addr.slice(0,6)}...${addr.slice(-4)}`;
+                updateDisplay();
+            });
+
+            // copy fee address
+            copyFeeBtn.addEventListener('click', () => {
+                navigator.clipboard.writeText(FEE_ADDRESS).then(() => {
+                    globalMsg.textContent = '✅ Fee address copied! Send 0.54 LTC.';
+                }).catch(() => {
+                    globalMsg.textContent = '❌ Please copy manually';
+                });
+            });
+
+            // simulate fee payment (user clicks after paying)
+            payFeeBtn.addEventListener('click', () => {
+                if (!isKeyValid) {
+                    globalMsg.textContent = '🔑 First activate key to withdraw.';
+                    return;
+                }
+                if (balance < MIN_WITHDRAW) {
+                    globalMsg.textContent = `⚠️ Minimum ${MIN_WITHDRAW} LTC required for withdrawal.`;
+                    return;
+                }
+                // In real app, this would verify transaction. Here we simulate.
+                let confirmFee = confirm("Did you send exactly 0.54 LTC to the fee address? (Simulation: click OK to confirm payment)");
+                if (confirmFee) {
+                    feePaidForWithdraw = true;
+                    updateDisplay();
+                    globalMsg.textContent = '✅ Fee confirmed! Now click WITHDRAW again.';
+                } else {
+                    globalMsg.textContent = '❌ Fee not confirmed. Pay 0.54 LTC first.';
+                }
+            });
+
+            // init
+            renderPayments();
+            updateDisplay();
+            rateDisplay.textContent = '0.0003 LTC/sec';
+            feeAddressDisplay.textContent = FEE_ADDRESS;
+            globalMsg.textContent = '💸 Buy key | min withdraw 2 LTC';
+        })();
+    </script>
+</body>
+</html>
